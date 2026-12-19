@@ -7,8 +7,13 @@ const source = new Database(sqlitePath, { readonly: true, fileMustExist: true })
 let destination;
 try {
   destination = await createRepository();
-  const rows = source.prepare('SELECT name, filename, text FROM candidates ORDER BY id').all();
-  const parsed = rows.map(row => ({ file: { originalname: row.filename }, text: row.text }));
+  const rows = source.prepare('SELECT name, filename, text, status FROM candidates ORDER BY id').all();
+  const parsed = rows.map(row => ({
+    file: { originalname: row.filename },
+    name: row.name,
+    text: row.text,
+    status: row.status
+  }));
   const result = await destination.insertResumes(parsed);
   console.log(`Imported ${result.added.length} candidates; skipped ${result.skipped} duplicates or empty resumes.`);
 } finally {
