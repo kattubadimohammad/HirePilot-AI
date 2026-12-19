@@ -26,6 +26,24 @@ test('SQLite repository inserts a batch atomically and skips content duplicates'
   } finally { await repository.close(); }
 });
 
+test('repository preserves an imported candidate name and review status', async () => {
+  const db = new Database(':memory:');
+  migrateSqlite(db);
+  const repository = createSqliteRepository(db);
+  try {
+    const result = await repository.insertResumes([{
+      file: { originalname: 'candidate.pdf' },
+      name: 'Original Candidate Name',
+      text: 'A sufficiently long synthetic resume for testing imported metadata.',
+      status: 'Shortlisted'
+    }]);
+    assert.equal(result.added.length, 1);
+    const rows = await repository.listCandidates();
+    assert.equal(rows[0].name, 'Original Candidate Name');
+    assert.equal(rows[0].status, 'Shortlisted');
+  } finally { await repository.close(); }
+});
+
 test('SQLite migration is repeatable and preserves pre-existing candidate rows', () => {
   const db = new Database(':memory:');
   try {
