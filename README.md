@@ -64,7 +64,7 @@ npm run dev
 
 Open the Vite URL printed in the terminal (normally `http://localhost:5173`). The API listens on port 3001 by default. Set `PORT` to use a different API port.
 
-The dashboard asks for the access token after loading. Recruiter tokens allow candidate listing, resume uploads, and status changes; viewer tokens allow candidate listing only. The token stays in browser memory and is cleared on reload. The health and job-ad endpoints do not expose candidate records and remain public.
+The dashboard asks for the access token after loading. Recruiter tokens allow candidate listing, resume uploads, and status changes; viewer tokens allow candidate listing only. The token stays in browser memory and is cleared on reload. The health endpoint is public. Job-ad generation requires a valid viewer or recruiter token; it does not read or modify candidate records.
 
 To build and serve the production frontend locally:
 
@@ -114,7 +114,7 @@ npm test
 npm run build
 ```
 
-Latest verified code results (2026-12-19): **40 tests passed, 0 failed**; the Vite production build completed successfully and transformed 31 modules. The suite includes the synthetic PDF workflow, scoring/evidence rules, repository/migration behavior, API authentication and authorization, CORS, safe errors, duplicate ingestion, and CSV behavior. Live PostgreSQL integration was not run because no PostgreSQL service is available in this workspace.
+Latest verified local results (2026-12-20): **43 tests passed, 0 failed**; the Vite production build completed successfully and transformed 31 modules. The suite includes the synthetic PDF workflow, scoring/evidence rules, repository/migration behavior, API authentication and authorization, CORS, safe errors, duplicate ingestion, and CSV behavior. The PostgreSQL integration test also passed against the isolated local `hirepilot_ai_test` database. GitHub Actions runs the general test suite and production build; the PostgreSQL integration test is skipped there unless a dedicated test database is configured.
 
 ## Database compatibility
 
