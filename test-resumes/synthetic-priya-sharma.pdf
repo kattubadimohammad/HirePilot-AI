@@ -1,0 +1,74 @@
+%PDF-1.4
+% HirePilot synthetic test resume
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Length 4144 >>
+stream
+0.720 0.310 0.200 rg BT /F2 7.5 Tf 48.0 752.0 Td (SYNTHETIC SAMPLE - FOR TESTING ONLY) Tj ET
+0.120 0.190 0.170 rg BT /F2 22 Tf 48.0 725.0 Td (Priya Sharma) Tj ET
+0.240 0.480 0.380 rg BT /F2 10 Tf 48.0 707.0 Td (SENIOR PRODUCT ENGINEER) Tj ET
+0.380 0.440 0.410 rg BT /F1 7.2 Tf 48.0 691.0 Td (priya.sharma@example.com  |  \(415\) 555-0101  |  San Francisco, CA  |  linkedin.com/in/priya-sharma-) Tj ET
+0.380 0.440 0.410 rg BT /F1 7.2 Tf 48.0 680.0 Td (sample) Tj ET
+0.180 0.430 0.340 rg BT /F2 9 Tf 48.0 664.0 Td (PROFESSIONAL SUMMARY) Tj ET
+0.82 0.87 0.84 RG 0.7 w 48 659 m 564 659 l S
+0.160 0.210 0.200 rg BT /F1 8.3 Tf 48.0 645.0 Td (Product-minded software engineer with 7 years of experience building reliable web products from) Tj ET
+0.160 0.210 0.200 rg BT /F1 8.3 Tf 48.0 634.0 Td (discovery through launch. Combines strong frontend craft with backend systems work, pragmatic technical) Tj ET
+0.160 0.210 0.200 rg BT /F1 8.3 Tf 48.0 623.0 Td (leadership, and close partnership with design and product.) Tj ET
+0.180 0.430 0.340 rg BT /F2 9 Tf 48.0 608.0 Td (CORE SKILLS) Tj ET
+0.82 0.87 0.84 RG 0.7 w 48 603 m 564 603 l S
+0.160 0.210 0.200 rg BT /F1 8.3 Tf 48.0 589.0 Td (React, TypeScript, JavaScript, Node.js, GraphQL, PostgreSQL, AWS, REST APIs, Jest, Playwright, system) Tj ET
+0.160 0.210 0.200 rg BT /F1 8.3 Tf 48.0 578.0 Td (design, accessibility, product experimentation) Tj ET
+0.180 0.430 0.340 rg BT /F2 9 Tf 48.0 563.0 Td (PROFESSIONAL EXPERIENCE) Tj ET
+0.82 0.87 0.84 RG 0.7 w 48 558 m 564 558 l S
+0.160 0.220 0.200 rg BT /F2 8.4 Tf 48.0 544.0 Td (Senior Product Engineer | Northstar Labs | San Francisco, CA | 2022 - Present) Tj ET
+0.160 0.210 0.200 rg BT /F1 7.8 Tf 48.0 532.0 Td (- Led delivery of a workflow platform used by 18,000 monthly active customers; built React and TypeScript) Tj ET
+0.160 0.210 0.200 rg BT /F1 7.8 Tf 54.0 522.0 Td (interfaces backed by Node.js and GraphQL services.) Tj ET
+0.160 0.210 0.200 rg BT /F1 7.8 Tf 48.0 512.0 Td (- Partnered with product and design to run customer interviews and usability reviews; shipped 12 iterative) Tj ET
+0.160 0.210 0.200 rg BT /F1 7.8 Tf 54.0 502.0 Td (improvements that reduced task completion time by 28%.) Tj ET
+0.160 0.210 0.200 rg BT /F1 7.8 Tf 48.0 492.0 Td (- Introduced Playwright coverage for critical journeys and improved release confidence; coordinated a) Tj ET
+0.160 0.210 0.200 rg BT /F1 7.8 Tf 54.0 482.0 Td (three-engineer project group without direct people-management responsibility.) Tj ET
+0.160 0.220 0.200 rg BT /F2 8.4 Tf 48.0 469.0 Td (Software Engineer | Cedar Cloud | Oakland, CA | 2019 - 2022) Tj ET
+0.160 0.210 0.200 rg BT /F1 7.8 Tf 48.0 457.0 Td (- Developed customer billing and account experiences using React, Node.js, PostgreSQL and AWS; supported) Tj ET
+0.160 0.210 0.200 rg BT /F1 7.8 Tf 54.0 447.0 Td (services handling 1.2 million monthly events.) Tj ET
+0.160 0.210 0.200 rg BT /F1 7.8 Tf 48.0 437.0 Td (- Worked with platform engineers to improve API latency and documented service ownership, runbooks and) Tj ET
+0.160 0.210 0.200 rg BT /F1 7.8 Tf 54.0 427.0 Td (incident response procedures.) Tj ET
+0.180 0.430 0.340 rg BT /F2 9 Tf 48.0 414.0 Td (EDUCATION) Tj ET
+0.82 0.87 0.84 RG 0.7 w 48 409 m 564 409 l S
+0.160 0.210 0.200 rg BT /F1 8.2 Tf 48.0 395.0 Td (B.S. Computer Science | University of California, Davis | 2015 - 2019) Tj ET
+0.180 0.430 0.340 rg BT /F2 9 Tf 48.0 380.0 Td (SELECTED PROJECTS) Tj ET
+0.82 0.87 0.84 RG 0.7 w 48 375 m 564 375 l S
+0.160 0.210 0.200 rg BT /F1 7.7 Tf 48.0 361.0 Td (- Launch signals dashboard: Built an internal React and GraphQL dashboard joining product events with) Tj ET
+0.160 0.210 0.200 rg BT /F1 7.7 Tf 54.0 351.0 Td (support themes to guide quarterly prioritization.) Tj ET
+0.160 0.210 0.200 rg BT /F1 7.7 Tf 48.0 341.0 Td (- Accessible component library: Created reusable TypeScript components with keyboard and screen-reader) Tj ET
+0.160 0.210 0.200 rg BT /F1 7.7 Tf 54.0 331.0 Td (checks; adopted by four product teams.) Tj ET
+0.480 0.530 0.500 rg BT /F1 6.6 Tf 48.0 22.0 Td (All people, employers, schools, projects and contact details on this resume are fictional.) Tj ET
+endstream
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000043 00000 n 
+0000000092 00000 n 
+0000000149 00000 n 
+0000000285 00000 n 
+0000000382 00000 n 
+0000000484 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+4679
+%%EOF

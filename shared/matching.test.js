@@ -1,0 +1,94 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { analyzeCandidate, buildResumeEvidence, extractKeywords, hasKeyword } from './matching.js';
+
+test('filters stop words and generic job-description terms', () => {
+  const terms = extractKeywords('An engineer in a product role or team with an ability to build React products.');
+  assert.ok(!terms.some(term => ['an', 'in', 'or', 'product', 'engineer', 'role', 'team', 'ability'].includes(term)));
+  assert.ok(terms.includes('React'));
+});
+
+test('normalizes capitalization and punctuation while preserving technical skills', () => {
+  const terms = extractKeywords('node js, TypeScript, PostgreSQL, REACT, AWS, CI/CD, C++ and C#.');
+  for (const skill of ['Node.js', 'TypeScript', 'PostgreSQL', 'React', 'AWS', 'CI/CD', 'C++', 'C#']) {
+    assert.ok(terms.includes(skill), `expected normalized term ${skill}`);
+  }
+  assert.ok(hasKeyword('Built with NODE.JS, TypeScript and PostgreSQL.', 'node.js'));
+  assert.ok(!hasKeyword('React components', 'act'), 'must match whole normalized tokens, not substrings');
+});
+
+test('keeps meaningful phrases but drops isolated generic phrase words', () => {
+  const terms = extractKeywords('We value product experimentation and system design for this product role.');
+  assert.ok(terms.includes('Product Experimentation'));
+  assert.ok(terms.includes('System Design'));
+  assert.equal(terms.includes('Product'), false);
+});
+
+test('evidence contains complete source sentences, exact line ranges and only meaningful matches', () => {
+  const text = [
+    'SYNTHETIC SAMPLE - FOR TESTING ONLY',
+    'Priya Sharma',
+    'Senior Product Engineer',
+    'CORE SKILLS',
+    'React, TypeScript, Node.js, PostgreSQL',
+    'PROFESSIONAL EXPERIENCE',
+    'Senior Engineer | Example Labs | 2022 - Present',
+    '- Built React interfaces with TypeScript and Node.js',
+    '  for customer workflows, reducing load time by 30%.',
+    '- Used PostgreSQL to improve reporting query performance.'
+  ].join('\n');
+  const evidence = buildResumeEvidence(text, ['react', 'typescript', 'node.js', 'postgresql', 'an', 'in', 'or', 'product']);
+  assert.equal(evidence[0].lineStart, 8);
+  assert.equal(evidence[0].lineEnd, 9);
+  assert.match(evidence[0].quote, /Built React interfaces with TypeScript and Node\.js for customer workflows, reducing load time by 30%\./);
+  assert.ok(evidence.every(item => !item.terms.some(term => ['an', 'in', 'or', 'product'].includes(term))));
+  assert.equal(new Set(evidence.map(item => item.quote.toLowerCase())).size, evidence.length);
+});
+
+test('gaps contain only missing meaningful JD requirements', () => {
+  const result = analyzeCandidate({ text: '5 years building React apps with Node.js and PostgreSQL.' }, '5+ years using React, Node.js, PostgreSQL, AWS and product tools.');
+  assert.deepEqual(result.skills, ['React', 'Node.js', 'PostgreSQL']);
+  assert.deepEqual(result.gaps.map(gap => gap.requirement), ['AWS']);
+});
+
+test('does not award unstated experience or an assumed degree', () => {
+  const result = analyzeCandidate({ text: 'Built React interfaces for a customer dashboard.' }, 'Require 5+ years experience, React and a bachelor degree.');
+  assert.equal(result.experience.candidateYears, null);
+  assert.equal(result.experience.points, 0);
+  assert.equal(result.education.status, 'missing');
+  assert.equal(result.education.points, 0);
+  assert.ok(result.gaps.some(gap => gap.reason === 'Not evidenced in resume'));
+});
+
+test('equivalent education requires traceable relevant work evidence, not a years statement', () => {
+  const jd = '5+ years experience with React. Bachelor degree in Computer Science or equivalent experience.';
+  const durationOnly = analyzeCandidate({ text: '5 years of experience. B.Tech. Information Technology.' }, jd);
+  assert.notEqual(durationOnly.education.status, 'equivalent_experience');
+  const relevantWork = analyzeCandidate({ text: [
+    'SUMMARY', '5 years of experience.', 'CORE SKILLS', 'React', 'PROFESSIONAL EXPERIENCE',
+    'Software Engineer | Example Co | 2020 - Present', '- Built React features for customer workflows.',
+    'EDUCATION', 'B.Tech. Information Technology'
+  ].join('\n') }, jd);
+  assert.equal(relevantWork.education.status, 'equivalent_experience');
+  assert.ok(relevantWork.education.evidence.some(item => item.section === 'experience' && /React features/.test(item.quote)));
+  assert.ok(!relevantWork.education.evidence.some(item => /5 years of experience/.test(item.quote)));
+});
+
+test('conflicting explicit experience durations are flagged and score conservatively', () => {
+  const result = analyzeCandidate({ text: '3 years of experience. Earlier summary: 6 years of experience. React.' }, '5+ years experience with React.');
+  assert.equal(result.experience.status, 'conflicting_evidence');
+  assert.equal(result.experience.candidateYears, 3);
+  assert.equal(result.experience.needsHumanReview, true);
+  assert.ok(result.experience.points <= 3 / 5);
+  assert.ok(result.experience.reviewFlags[0].includes('lowest stated duration'));
+});
+
+test('unscored responsibilities and soft skills report evidence without affecting weighted score', () => {
+  const job = '5+ years experience with React. Collaborate with product and design, mentor teammates, improve product performance. Bachelor degree in Computer Science.';
+  const base = analyzeCandidate({ text: '5 years of experience. React. Bachelor degree in Computer Science.' }, job);
+  const extra = analyzeCandidate({ text: '5 years of experience. React. Bachelor degree in Computer Science. Partnered with product and design to improve performance.' }, job);
+  assert.ok(base.unscoredRequirements.some(item => item.label === 'Mentoring' && item.status === 'not_evidenced'));
+  assert.ok(extra.unscoredRequirements.some(item => item.label === 'Cross-functional collaboration' && item.status === 'evidenced' && item.evidence[0].lineStart > 0));
+  assert.equal(base.score, extra.score);
+  assert.equal(base.breakdown.unroundedScore, extra.breakdown.unroundedScore);
+});

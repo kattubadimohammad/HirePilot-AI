@@ -1,0 +1,78 @@
+%PDF-1.4
+% HirePilot synthetic test resume
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Length 4529 >>
+stream
+0.720 0.310 0.200 rg BT /F2 7.5 Tf 48.0 752.0 Td (SYNTHETIC SAMPLE - FOR TESTING ONLY) Tj ET
+0.120 0.190 0.170 rg BT /F2 22 Tf 48.0 725.0 Td (Rahul Mehta) Tj ET
+0.240 0.480 0.380 rg BT /F2 10 Tf 48.0 707.0 Td (FULL STACK ENGINEER) Tj ET
+0.380 0.440 0.410 rg BT /F1 7.2 Tf 48.0 691.0 Td (rahul.mehta@example.com  |  \(512\) 555-0102  |  Austin, TX  |  github.com/rahul-mehta-sample) Tj ET
+0.180 0.430 0.340 rg BT /F2 9 Tf 48.0 675.0 Td (PROFESSIONAL SUMMARY) Tj ET
+0.82 0.87 0.84 RG 0.7 w 48 670 m 564 670 l S
+0.160 0.210 0.200 rg BT /F1 8.3 Tf 48.0 656.0 Td (Full stack engineer with 5 years of experience delivering data-rich SaaS features and integrations.) Tj ET
+0.160 0.210 0.200 rg BT /F1 8.3 Tf 48.0 645.0 Td (Enjoys designing clear APIs, dependable asynchronous workflows, and maintainable user interfaces in) Tj ET
+0.160 0.210 0.200 rg BT /F1 8.3 Tf 48.0 634.0 Td (collaborative product teams.) Tj ET
+0.180 0.430 0.340 rg BT /F2 9 Tf 48.0 619.0 Td (CORE SKILLS) Tj ET
+0.82 0.87 0.84 RG 0.7 w 48 614 m 564 614 l S
+0.160 0.210 0.200 rg BT /F1 8.3 Tf 48.0 600.0 Td (TypeScript, React, Node.js, Express, Python, PostgreSQL, Redis, Docker, AWS, REST, OAuth, CI/CD, Jest,) Tj ET
+0.160 0.210 0.200 rg BT /F1 8.3 Tf 48.0 589.0 Td (SQL query optimization) Tj ET
+0.180 0.430 0.340 rg BT /F2 9 Tf 48.0 574.0 Td (PROFESSIONAL EXPERIENCE) Tj ET
+0.82 0.87 0.84 RG 0.7 w 48 569 m 564 569 l S
+0.160 0.220 0.200 rg BT /F2 8.4 Tf 48.0 555.0 Td (Full Stack Engineer | Harborline Software | Austin, TX | 2023 - Present) Tj ET
+0.160 0.210 0.200 rg BT /F1 7.8 Tf 48.0 543.0 Td (- Owns feature work across a React and TypeScript admin console and Node.js services for a logistics) Tj ET
+0.160 0.210 0.200 rg BT /F1 7.8 Tf 54.0 533.0 Td (planning product.) Tj ET
+0.160 0.210 0.200 rg BT /F1 7.8 Tf 48.0 523.0 Td (- Designed REST endpoints and PostgreSQL schemas for customer integrations; added idempotency and retry) Tj ET
+0.160 0.210 0.200 rg BT /F1 7.8 Tf 54.0 513.0 Td (handling to import jobs processing 300,000 records per week.) Tj ET
+0.160 0.210 0.200 rg BT /F1 7.8 Tf 48.0 503.0 Td (- Collaborates with QA, customer support and product managers to scope releases, review incidents and) Tj ET
+0.160 0.210 0.200 rg BT /F1 7.8 Tf 54.0 493.0 Td (write operational documentation.) Tj ET
+0.160 0.220 0.200 rg BT /F2 8.4 Tf 48.0 480.0 Td (Software Engineer | BrightPath Systems | Remote | 2021 - 2023) Tj ET
+0.160 0.210 0.200 rg BT /F1 7.8 Tf 48.0 468.0 Td (- Built account settings and subscription flows in React; implemented Express APIs and OAuth-based) Tj ET
+0.160 0.210 0.200 rg BT /F1 7.8 Tf 54.0 458.0 Td (connections to three external services.) Tj ET
+0.160 0.210 0.200 rg BT /F1 7.8 Tf 48.0 448.0 Td (- Reduced slow report queries by reviewing SQL plans and adding targeted indexes; cut median response time) Tj ET
+0.160 0.210 0.200 rg BT /F1 7.8 Tf 54.0 438.0 Td (from 2.4 seconds to 800 milliseconds.) Tj ET
+0.160 0.210 0.200 rg BT /F1 7.8 Tf 48.0 428.0 Td (- Added Docker-based local development and GitHub Actions checks, helping the team catch API contract) Tj ET
+0.160 0.210 0.200 rg BT /F1 7.8 Tf 54.0 418.0 Td (issues before deployment.) Tj ET
+0.160 0.220 0.200 rg BT /F2 8.4 Tf 48.0 405.0 Td (Associate Developer | Meridian Digital | Dallas, TX | 2020 - 2021) Tj ET
+0.160 0.210 0.200 rg BT /F1 7.8 Tf 48.0 393.0 Td (- Maintained Python data utilities and internal JavaScript tools; wrote regression tests and participated) Tj ET
+0.160 0.210 0.200 rg BT /F1 7.8 Tf 54.0 383.0 Td (in weekly code reviews.) Tj ET
+0.180 0.430 0.340 rg BT /F2 9 Tf 48.0 370.0 Td (EDUCATION) Tj ET
+0.82 0.87 0.84 RG 0.7 w 48 365 m 564 365 l S
+0.160 0.210 0.200 rg BT /F1 8.2 Tf 48.0 351.0 Td (B.Tech. Information Technology | Nirma University | 2016 - 2020) Tj ET
+0.180 0.430 0.340 rg BT /F2 9 Tf 48.0 336.0 Td (SELECTED PROJECTS) Tj ET
+0.82 0.87 0.84 RG 0.7 w 48 331 m 564 331 l S
+0.160 0.210 0.200 rg BT /F1 7.7 Tf 48.0 317.0 Td (- Webhook replay tool: Developed a small Node.js and Redis service to inspect, replay and audit failed) Tj ET
+0.160 0.210 0.200 rg BT /F1 7.7 Tf 54.0 307.0 Td (customer webhooks in a sandbox.) Tj ET
+0.160 0.210 0.200 rg BT /F1 7.7 Tf 48.0 297.0 Td (- Open transit explorer: Built a personal React dashboard that cleans public transit feeds and visualizes) Tj ET
+0.160 0.210 0.200 rg BT /F1 7.7 Tf 54.0 287.0 Td (route reliability; project data is illustrative.) Tj ET
+0.480 0.530 0.500 rg BT /F1 6.6 Tf 48.0 22.0 Td (All people, employers, schools, projects and contact details on this resume are fictional.) Tj ET
+endstream
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000043 00000 n 
+0000000092 00000 n 
+0000000149 00000 n 
+0000000285 00000 n 
+0000000382 00000 n 
+0000000484 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+5064
+%%EOF

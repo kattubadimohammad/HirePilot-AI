@@ -1,0 +1,53 @@
+# Dependencies and generated build output
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+
+# Local environment and secrets
+.env
+.env.*
+!/.env.example
+
+# SQLite databases and sidecar files
+*.db
+*.sqlite
+*.sqlite3
+*.db-*
+*.sqlite-*
+*-wal
+*-shm
+
+# Database backups and exports
+*backup*
+*.bak
+*.backup
+*.dump
+backups/
+**/backups/
+
+# Temporary QA data and generated test output
+.qa*/
+**/.qa*/
+qa-temp/
+qa-temp-*/
+qa-*
+**/qa-*
+*.tmp
+*.temp
+*.test-output
+
+# Logs
+*.log
+logs/
+**/logs/
+
+# Operating system and editor files
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
