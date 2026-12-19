@@ -33,10 +33,10 @@ export function createSqliteRepository(db) {
       const { prepared, skipped: initiallySkipped } = prepareParsedResumes(parsedResumes);
       const added = [];
       let skipped = initiallySkipped;
-      const insert = db.prepare('INSERT OR IGNORE INTO candidates (name, filename, text, content_hash) VALUES (?, ?, ?, ?)');
+      const insert = db.prepare('INSERT OR IGNORE INTO candidates (name, filename, text, status, content_hash) VALUES (?, ?, ?, ?, ?)');
       const transaction = db.transaction(() => {
         for (const candidate of prepared) {
-          const result = insert.run(candidate.name, candidate.filename, candidate.text, candidate.contentHash);
+          const result = insert.run(candidate.name, candidate.filename, candidate.text, candidate.status, candidate.contentHash);
           if (result.changes) added.push({ id: Number(result.lastInsertRowid), name: candidate.name, filename: candidate.filename });
           else skipped++;
         }
@@ -74,8 +74,8 @@ export function createPostgresRepository(pool) {
         await client.query('BEGIN');
         for (const candidate of prepared) {
           const { rows } = await client.query(
-            'INSERT INTO candidates (name, filename, text, content_hash) VALUES ($1, $2, $3, $4) ON CONFLICT (content_hash) DO NOTHING RETURNING id',
-            [candidate.name, candidate.filename, candidate.text, candidate.contentHash]
+            'INSERT INTO candidates (name, filename, text, status, content_hash) VALUES ($1, $2, $3, $4, $5) ON CONFLICT (content_hash) DO NOTHING RETURNING id',
+            [candidate.name, candidate.filename, candidate.text, candidate.status, candidate.contentHash]
           );
           if (rows.length) added.push({ id: Number(rows[0].id), name: candidate.name, filename: candidate.filename });
           else skipped++;
