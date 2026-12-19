@@ -68,6 +68,8 @@ knowledge skill skills familiar proficient expertise related relevant successful
 `.trim().split(/\s+/));
 
 const TOKEN_RE = /c\+\+|c#|ci\/cd|[\p{L}\p{N}]+(?:[.+#/-][\p{L}\p{N}+#-]+)*/giu;
+const NUMBER_WORD_PATTERN = '(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty(?:[- ](?:one|two|three|four|five|six|seven|eight|nine))?|thirty(?:[- ](?:one|two|three|four|five|six|seven|eight|nine))?|forty(?:[- ](?:one|two|three|four|five|six|seven|eight|nine))?|fifty(?:[- ](?:one|two|three|four|five|six|seven|eight|nine))?|sixty(?:[- ](?:one|two|three|four|five|six|seven|eight|nine))?|seventy(?:[- ](?:one|two|three|four|five|six|seven|eight|nine))?|eighty(?:[- ](?:one|two|three|four|five|six|seven|eight|nine))?|ninety(?:[- ](?:one|two|three|four|five|six|seven|eight|nine))?)';
+const DURATION_AMOUNT_PATTERN = `(?:\\d+(?:\\.\\d+)?|${NUMBER_WORD_PATTERN})`;
 const SKILL_FIELDS = [
   { name: 'computer science', aliases: ['computer science', 'computer sciences'] },
   { name: 'information technology', aliases: ['information technology'] },
@@ -113,9 +115,23 @@ export function extractKeywords(text = '') {
   return SKILL_CATALOG.filter(skill => skill.aliases.some(alias => hasKeyword(text, alias))).map(skill => skill.name);
 }
 
+function parseDurationAmount(value) {
+  const numeric = Number(value);
+  if (Number.isFinite(numeric)) return numeric;
+  const words = value.toLowerCase().replaceAll('-', ' ').split(/\s+/);
+  const units = new Map('zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' ').map((word, index) => [word, index]));
+  const tens = new Map([['twenty', 20], ['thirty', 30], ['forty', 40], ['fifty', 50], ['sixty', 60], ['seventy', 70], ['eighty', 80], ['ninety', 90]]);
+  if (words.length === 1) return units.get(words[0]) ?? tens.get(words[0]) ?? null;
+  if (words.length === 2 && tens.has(words[0]) && units.has(words[1]) && units.get(words[1]) > 0 && units.get(words[1]) < 10) {
+    return tens.get(words[0]) + units.get(words[1]);
+  }
+  return null;
+}
+
 function extractMinimumYears(text = '') {
-  const match = String(text).match(/\b(\d+(?:\.\d+)?)\s*\+?\s*(?:years?|yrs?)\s+(?:(?:of|in)\s+)?(?:(?:professional|relevant|industry)\s+)?experience\b/i);
-  return match ? Number(match[1]) : null;
+  const expression = new RegExp(`\\b(${DURATION_AMOUNT_PATTERN})\\s*\\+?\\s*(?:years?|yrs?)(?:[’']?)\\s+(?:(?:of|in)\\s+)?(?:(?:professional|relevant|industry|work)\\s+)?experience\\b`, 'i');
+  const match = String(text).match(expression);
+  return match ? parseDurationAmount(match[1]) : null;
 }
 
 function extractDegreeLevel(text = '') {
@@ -145,22 +161,99 @@ function extractSoftSkills(job) {
   return [...new Set(found)];
 }
 
+function splitRequirementList(value) {
+  return value.split(/,|\s+(?:and|or)\s+|\s*&\s*/i)
+    .map(part => part.replace(/^[\s:–—-]+|[\s.!?:;–—-]+$/g, '').trim())
+    .filter(Boolean);
+}
+
+function knownSkillMention(value) {
+  return SKILL_CATALOG.some(skill => skill.aliases.some(alias => hasKeyword(value, alias)));
+}
+
+function knownEducationFieldMention(value) {
+  return SKILL_FIELDS.some(field => field.aliases.some(alias => hasKeyword(value, alias)));
+}
+
+function extractUnrecognizedDegreeFields(job) {
+  const expressions = [
+    /\b(?:bachelor|master|associate|doctorate)(?:'s)?(?:\s+degree)?\s+in\s+([^.;\n]+)/gi,
+    /\bdegree\s+in\s+([^.;\n]+)/gi,
+    /\b(?:bachelor|master|associate|doctorate)(?:'s)?\s+of\s+[\p{L}-]+\s+in\s+([^.;\n]+)/giu
+  ];
+  const found = [];
+  for (const expression of expressions) {
+    for (const match of String(job).matchAll(expression)) {
+      const fieldList = match[1].split(/\s+or\s+(?:equivalent|similar)\b/i)[0];
+      for (const field of splitRequirementList(fieldList)) {
+        if (/^(?:equivalent experience|professional experience)$/i.test(field) || knownEducationFieldMention(field)) continue;
+        found.push(field);
+      }
+    }
+  }
+  return [...new Set(found)];
+}
+
+function extractUnrecognizedRequirements(job, knownRequirements, unrecognizedDegreeFields) {
+  const found = [];
+  const seen = new Set();
+  const add = (category, value) => {
+    const text = String(value).replace(/\s+/g, ' ').trim().replace(/[.!?;,:]+$/g, '');
+    const key = `${category}:${text.toLowerCase()}`;
+    if (text && !seen.has(key)) { seen.add(key); found.push({ category, text }); }
+  };
+
+  const skillCues = /\b(?:experience\s+(?:with|in)|skills?\s+(?:in|with)|proficien(?:cy|t)\s+(?:in|with)|familiar(?:ity)?\s+with|knowledge\s+of|expertise\s+in|working\s+knowledge\s+of|hands-on\s+(?:experience\s+)?with|must\s+know|tools?\s+(?:include|such\s+as)|using)\s+([^.;\n]+)/gi;
+  for (const match of String(job).matchAll(skillCues)) {
+    for (const phrase of splitRequirementList(match[1])) {
+      const cleaned = phrase.replace(/^(?:a|an|the)\s+/i, '').replace(/\s+(?:required|preferred|desired)$/i, '').trim();
+      if (cleaned && !knownSkillMention(cleaned)) add('skill or tool', cleaned);
+    }
+  }
+
+  for (const field of unrecognizedDegreeFields) add('education field', field);
+
+  const jobRequirements = String(job).split(/(?<=[.!?;])\s+|[\r\n]+/).map(sentence => sentence.trim()).filter(Boolean);
+  const hasKnownRequirement = sentence =>
+    knownRequirements.technicalSkills.some(skill => {
+      const definition = SKILL_CATALOG.find(item => item.name === skill);
+      return definition.aliases.some(alias => hasKeyword(sentence, alias));
+    }) || extractMinimumYears(sentence) !== null || extractDegreeLevel(sentence) !== null ||
+    extractEducationFields(sentence).length > 0 || extractResponsibilities(sentence).length > 0 || extractSoftSkills(sentence).length > 0;
+  const requirementSignal = /\b(?:must|required|requirement|experience|proficien(?:cy|t)|knowledge|familiar|ability|degree|responsibilit(?:y|ies)|you will|expected to)\b/i;
+
+  for (const sentence of jobRequirements) {
+    if (!requirementSignal.test(sentence) || hasKnownRequirement(sentence)) continue;
+    const alreadyDetailed = found.some(item => hasKeyword(sentence, item.text));
+    if (!alreadyDetailed) add('unparsed requirement', sentence);
+  }
+  return found;
+}
+
 export function extractJobRequirements(job = '') {
   const technicalSkills = SKILL_CATALOG.filter(skill => skill.aliases.some(alias => hasKeyword(job, alias))).map(skill => skill.name);
   if (hasKeyword(job, 'React Native')) {
     const index = technicalSkills.indexOf('React');
     if (index >= 0) technicalSkills.splice(index, 1);
   }
-  return {
+  const educationFields = extractEducationFields(job);
+  const educationDegreeLevel = extractDegreeLevel(job);
+  const unrecognizedDegreeFields = extractUnrecognizedDegreeFields(job);
+  const parsedRequirements = {
     technicalSkills,
     experience: { minimumYears: extractMinimumYears(job) },
     education: {
-      degreeLevel: extractDegreeLevel(job),
-      fields: extractEducationFields(job),
+      degreeLevel: educationDegreeLevel,
+      fields: educationFields,
+      unrecognizedFields: unrecognizedDegreeFields,
       allowsEquivalentExperience: /equivalent\s+(?:professional\s+)?experience/i.test(job)
     },
     responsibilities: extractResponsibilities(job),
     softSkills: extractSoftSkills(job)
+  };
+  return {
+    ...parsedRequirements,
+    unrecognizedRequirements: extractUnrecognizedRequirements(job, parsedRequirements, unrecognizedDegreeFields)
   };
 }
 
@@ -233,13 +326,19 @@ function evaluateSkill(requirement, text) {
   const definition = SKILL_CATALOG.find(skill => skill.name === requirement);
   const exactAlias = definition.aliases.find(alias => hasKeyword(text, alias));
   if (exactAlias) {
-    const status = hasKeyword(text, requirement) ? 'exact' : 'equivalent';
-    return { requirement, status, points: 1, evidence: buildEvidenceForAliases(text, [exactAlias], 3), explanation: 'Exact or normalized equivalent qualification term found in resume.' };
+    const evidence = buildEvidenceForAliases(text, [exactAlias], 3);
+    if (evidence.length) {
+      const status = hasKeyword(text, requirement) ? 'exact' : 'equivalent';
+      return { requirement, status, points: 1, evidence, explanation: 'Exact or normalized equivalent qualification term found in resume.' };
+    }
   }
   for (const relatedSkill of definition.related || []) {
     const relatedDefinition = SKILL_CATALOG.find(skill => skill.name === relatedSkill);
     const alias = relatedDefinition?.aliases.find(candidateAlias => hasKeyword(text, candidateAlias));
-    if (alias) return { requirement, status: 'related', points: 0.5, relatedSkill, evidence: buildEvidenceForAliases(text, [alias], 3), explanation: `Partial related-skill credit (0.5): ${relatedSkill} is catalogued as related to ${requirement}, not as an exact match.` };
+    if (alias) {
+      const evidence = buildEvidenceForAliases(text, [alias], 3);
+      if (evidence.length) return { requirement, status: 'related', points: 0.5, relatedSkill, evidence, explanation: `Partial related-skill credit (0.5): ${relatedSkill} is catalogued as related to ${requirement}, not as an exact match.` };
+    }
   }
   return { requirement, status: 'missing', points: 0, evidence: [] };
 }
@@ -247,9 +346,9 @@ function evaluateSkill(requirement, text) {
 function explicitExperience(text) {
   const evidence = [];
   const values = [];
-  const durationPattern = /\b(\d+(?:\.\d+)?)\s*\+?\s*(?:years?|yrs?)\s+(?:(?:of|in)\s+)?(?:(?:professional|relevant|industry)\s+)?experience\b/gi;
+  const durationPattern = new RegExp(`\\b(${DURATION_AMOUNT_PATTERN})\\s*\\+?\\s*(?:years?|yrs?)(?:[’']?)\\s+(?:(?:of|in)\\s+)?(?:(?:professional|relevant|industry|work)\\s+)?experience\\b`, 'gi');
   for (const sentence of sentencesWithLines(text)) {
-    const matches = [...sentence.quote.matchAll(durationPattern)].map(match => Number(match[1]));
+    const matches = [...sentence.quote.matchAll(durationPattern)].map(match => parseDurationAmount(match[1])).filter(Number.isFinite);
     if (!matches.length) continue;
     values.push(...matches);
     evidence.push({ ...sentence, terms: ['experience'], years: matches, conflicting: new Set(matches).size > 1 });
@@ -331,13 +430,26 @@ export function analyzeCandidate(candidate, job, config = { skills: 60, experien
       : { minimumYears, candidateYears: experienceEvidence.years, status: experienceEvidence.years >= minimumYears ? 'meets_minimum' : 'below_minimum', points: Math.min(experienceEvidence.years / minimumYears, 1), evidence: experienceEvidence.evidence, message: experienceEvidence.years >= minimumYears ? `${experienceEvidence.years} years stated; meets ${minimumYears}+ year minimum.` : `${experienceEvidence.years} years stated; below ${minimumYears}+ year minimum.` };
   const equivalentEvidence = equivalentWorkEvidence(text, skillMatches);
   const education = evaluateEducation(text, { ...requirements.education, experienceMinimumYears: minimumYears }, experienceEvidence, equivalentEvidence);
-  const skillPoints = skillMatches.length ? skillMatches.reduce((sum, item) => sum + item.points, 0) / skillMatches.length : 0.5;
+  const skillPoints = skillMatches.length ? skillMatches.reduce((sum, item) => sum + item.points, 0) / skillMatches.length : null;
+  const activeCriteria = {
+    skills: skillMatches.length > 0,
+    experience: minimumYears !== null,
+    education: Boolean(requirements.education.degreeLevel || requirements.education.fields.length)
+  };
   const weights = { skills: config.skills, experience: config.experience, education: config.education };
-  const totalWeight = weights.skills + weights.experience + weights.education;
-  const componentValues = { skills: skillPoints, experience: experience.points, education: education.points };
-  const weightedContributions = Object.fromEntries(Object.entries(componentValues).map(([key, value]) => [key, totalWeight ? value * weights[key] / totalWeight * 100 : 0]));
+  const totalWeight = Object.keys(weights).reduce((sum, key) => sum + (activeCriteria[key] ? weights[key] : 0), 0);
+  const componentValues = { skills: skillPoints, experience: activeCriteria.experience ? experience.points : null, education: activeCriteria.education ? education.points : null };
+  const weightedContributions = Object.fromEntries(Object.entries(componentValues).map(([key, value]) => [key, value === null ? null : totalWeight ? value * weights[key] / totalWeight * 100 : null]));
   const unroundedScore = Object.values(weightedContributions).reduce((sum, value) => sum + value, 0);
-  const score = Math.round(unroundedScore);
+  const blankResume = !String(text).trim();
+  const blankJob = !String(job || '').trim();
+  const hasCriteria = totalWeight > 0;
+  const score = blankResume || blankJob || !hasCriteria ? null : Math.round(unroundedScore);
+  const scoringStatus = score === null ? 'unscored' : requirements.unrecognizedRequirements.length ? 'partial' : 'scored';
+  const scoringMessage = blankResume ? 'Not scored: resume text is blank.'
+    : blankJob ? 'Not scored: job description is blank.'
+      : !hasCriteria ? 'Not scored: no supported scoring criteria were identified.'
+        : requirements.unrecognizedRequirements.length ? 'Partial score: some job requirements could not be parsed and were not scored.' : 'Score covers supported criteria only.';
   const gaps = [
     ...skillMatches.filter(item => item.status === 'missing').map(item => ({ requirement: item.requirement, label: item.requirement, reason: 'Not evidenced in resume' })),
     ...education.missing
@@ -348,6 +460,8 @@ export function analyzeCandidate(candidate, job, config = { skills: 60, experien
   return {
     ...candidate,
     score,
+    scoringStatus,
+    scoringMessage,
     requirements,
     skillMatches,
     skills: skillMatches.filter(item => item.status === 'exact' || item.status === 'equivalent').map(item => item.requirement),
@@ -360,17 +474,23 @@ export function analyzeCandidate(candidate, job, config = { skills: 60, experien
     unscoredRequirements,
     evidence,
     breakdown: {
-      skills: skillPoints * 100,
-      experience: experience.points * 100,
-      education: education.points * 100,
+      skills: skillPoints === null ? null : skillPoints * 100,
+      experience: componentValues.experience === null ? null : componentValues.experience * 100,
+      education: componentValues.education === null ? null : componentValues.education * 100,
       weights,
-      components: Object.fromEntries(Object.entries(componentValues).map(([key, value]) => [key, { fraction: value, percent: value * 100, weight: weights[key], weightedContribution: weightedContributions[key] }])),
+      components: Object.fromEntries(Object.entries(componentValues).map(([key, value]) => [key, { fraction: value, percent: value === null ? null : value * 100, weight: activeCriteria[key] ? weights[key] : 0, weightedContribution: weightedContributions[key] }])),
       unroundedScore,
+      activeCriteria,
       rounding: 'Final score is rounded to the nearest whole percent.'
     }
   };
 }
 
 export function rankCandidates(candidates, jd, config) {
-  return candidates.map(candidate => analyzeCandidate(candidate, jd, config)).sort((a, b) => b.score - a.score);
+  return candidates.map(candidate => analyzeCandidate(candidate, jd, config)).sort((a, b) => {
+    if (a.score === null && b.score !== null) return 1;
+    if (b.score === null && a.score !== null) return -1;
+    if (a.score !== b.score) return (b.score ?? 0) - (a.score ?? 0);
+    return String(a.id ?? a.filename ?? a.displayName ?? '').localeCompare(String(b.id ?? b.filename ?? b.displayName ?? ''));
+  });
 }

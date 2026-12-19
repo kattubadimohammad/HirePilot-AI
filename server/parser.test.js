@@ -111,11 +111,11 @@ test('distinct PDF uploads retain their own extracted text and candidate mapping
   assert.equal(rahul.unscoredRequirements.find(item => item.label === 'Cross-functional collaboration').status, 'evidenced');
   for (const { result } of analyses) assert.equal(new Set(result.evidence.map(item => `${item.lineStart}:${item.lineEnd}:${item.quote}`)).size, result.evidence.length, 'aggregate evidence should not repeat identical snippets');
   const csv = buildCandidateCsv(analyses.map(({ result }) => ({ ...result, ...extractResumeProfile(result.text) })));
-  assert.ok(csv.includes('"Weighted score (scored criteria only)","Unrounded weighted score"'));
-  assert.ok(csv.includes('"Priya Sharma","SENIOR PRODUCT ENGINEER","93","92.5"'));
+  assert.ok(csv.includes('"Scoring status","Scoring explanation","Weighted score (scored criteria only)"'));
+  assert.ok(csv.includes('"Priya Sharma","SENIOR PRODUCT ENGINEER","scored","Score covers supported criteria only.","93","92.5"'));
   assert.ok(csv.includes('"SQL via PostgreSQL"'));
-  assert.ok(csv.includes('"Rahul Mehta","FULL STACK ENGINEER","100","100"'));
-  assert.ok(csv.includes('"Ananya Rao","FRONTEND DEVELOPER","53","52.5"'));
+  assert.ok(csv.includes('"Rahul Mehta","FULL STACK ENGINEER","scored","Score covers supported criteria only.","100","100"'));
+  assert.ok(csv.includes('"Ananya Rao","FRONTEND DEVELOPER","scored","Score covers supported criteria only.","53","52.5"'));
 
   const db = new Database(':memory:');
   try {
