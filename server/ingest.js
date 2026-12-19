@@ -4,7 +4,7 @@ export function prepareParsedResumes(parsedResumes, existingHashes = new Set()) 
   const seen = new Set(existingHashes);
   const prepared = [];
   let skipped = 0;
-  for (const { file, text, name: suppliedName } of parsedResumes) {
+  for (const { file, text, name: suppliedName, status: suppliedStatus } of parsedResumes) {
     const normalizedText = text.trim();
     const contentHash = createHash('sha256').update(normalizedText).digest('hex');
     if (normalizedText.length < 30 || seen.has(contentHash)) {
@@ -17,6 +17,7 @@ export function prepareParsedResumes(parsedResumes, existingHashes = new Set()) 
       name: name.slice(0, 80),
       filename: file.originalname.slice(0, 200),
       text: text.slice(0, 60000),
+      status: ['Review', 'Shortlisted', 'Passed'].includes(suppliedStatus) ? suppliedStatus : 'Review',
       contentHash
     });
     seen.add(contentHash);
