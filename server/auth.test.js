@@ -97,6 +97,25 @@ test('recruiter token authorizes candidate listing, resume upload, and status up
   });
 });
 
+test('job-ad generation requires a valid read token', async () => {
+  await withServer({}, async base => {
+    const missing = await fetch(`${base}/api/jobs/generate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ jd: 'Senior engineer role with React, Node.js, SQL and strong communication skills.' })
+    });
+    assert.equal(missing.status, 401);
+
+    const viewer = await fetch(`${base}/api/jobs/generate`, {
+      method: 'POST',
+      headers: { ...bearer(viewerToken), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ jd: 'Senior engineer role with React, Node.js, SQL and strong communication skills.' })
+    });
+    assert.equal(viewer.status, 200);
+    assert.ok((await viewer.json()).advertisement);
+  });
+});
+
 test('a mixed upload batch stores successful parses and reports individual failures', async () => {
   const { repository, calls } = makeRepository();
   let insertedFiles = [];
