@@ -1,6 +1,50 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { analyzeCandidate, buildResumeEvidence, extractKeywords, hasKeyword } from './matching.js';
+import { analyzeCandidate, buildResumeEvidence, extractJobRequirements, extractKeywords, hasKeyword, rankCandidates } from './matching.js';
+
+test('does not assign baseline scores to blank input or unsupported-only job requirements', () => {
+  const blankResume = analyzeCandidate({ text: '  ' }, 'React developer with 5 years experience.');
+  const blankJob = analyzeCandidate({ text: 'React developer with 5 years experience.' }, '  ');
+  const unsupported = analyzeCandidate({ text: 'A resume with ordinary content.' }, 'Must have hands-on experience with Salesforce.');
+  assert.equal(blankResume.score, null);
+  assert.equal(blankResume.scoringStatus, 'unscored');
+  assert.equal(blankJob.score, null);
+  assert.equal(blankJob.scoringStatus, 'unscored');
+  assert.equal(unsupported.score, null);
+  assert.equal(unsupported.requirements.unrecognizedRequirements[0].text, 'Salesforce');
+});
+
+test('separates recognized missing skills from requirements the parser cannot recognize', () => {
+  const result = analyzeCandidate({ text: 'Built React applications.' }, 'Need React, AWS and experience with Salesforce.');
+  assert.ok(result.gaps.some(gap => gap.requirement === 'AWS'));
+  assert.ok(!result.gaps.some(gap => gap.requirement === 'Salesforce'));
+  assert.ok(result.requirements.unrecognizedRequirements.some(item => item.text === 'Salesforce'));
+  assert.equal(result.scoringStatus, 'partial');
+});
+
+test('written-number experience durations parse in resumes and job descriptions', () => {
+  const requirements = extractJobRequirements('Requires twenty-five years of experience with React.');
+  assert.equal(requirements.experience.minimumYears, 25);
+  const result = analyzeCandidate({ text: 'SUMMARY\nFive years of professional experience.\nCORE SKILLS\nReact' }, 'Requires 5 years experience with React.');
+  assert.equal(result.experience.candidateYears, 5);
+  assert.equal(result.experience.status, 'meets_minimum');
+});
+
+test('skill matches only receive credit when matching resume evidence can be cited', () => {
+  const result = analyzeCandidate({ text: 'CONTACT\nReact: personal email react@example.invalid' }, 'Must have React.');
+  assert.equal(result.skillMatches[0].status, 'missing');
+  assert.equal(result.skillMatches[0].points, 0);
+  assert.equal(result.skillMatches[0].evidence.length, 0);
+});
+
+test('identical evidence produces equal scores regardless of candidate-specific fields and stable ranking', () => {
+  const text = '5 years of experience with React. Bachelor degree in Computer Science.';
+  const jd = '5+ years experience with React. Bachelor degree in Computer Science.';
+  const a = analyzeCandidate({ id: 'z', displayName: 'Different Name', text }, jd);
+  const b = analyzeCandidate({ id: 'a', displayName: 'Another Name', text }, jd);
+  assert.equal(a.score, b.score);
+  assert.deepEqual(rankCandidates([{ id: 'z', text }, { id: 'a', text }], jd).map(item => item.id), ['a', 'z']);
+});
 
 test('filters stop words and generic job-description terms', () => {
   const terms = extractKeywords('An engineer in a product role or team with an ability to build React products.');

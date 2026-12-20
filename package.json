@@ -1,3 +1,4 @@
+
 {
   "name": "hirepilot-ai",
   "version": "1.0.0",
@@ -9,7 +10,9 @@
     "dev:client": "vite --host 0.0.0.0",
     "build": "vite build",
     "start": "node server/index.js",
-    "test": "node --test"
+    "db:import-sqlite": "node server/import-sqlite.js",
+    "test": "node --test",
+    "test:postgres": "node --test ./server/postgres.integration.test.js"
   },
   "dependencies": {
     "better-sqlite3": "^12.2.0",
@@ -17,6 +20,7 @@
     "express": "^5.1.0",
     "mammoth": "^1.10.0",
     "multer": "^2.0.2",
+    "pg": "^8.16.3",
     "pdf-parse": "^1.1.1",
     "react": "^19.1.1",
     "react-dom": "^19.1.1"
@@ -26,6 +30,11 @@
     "concurrently": "^9.2.1",
     "nodemon": "^3.1.10",
     "vite": "^7.1.4"
+  },
+  "overrides": {
+    "nodemon": {
+      "minimatch": "11.0.19"
+    }
   },
   "allowScripts": {
     "better-sqlite3@12.11.1": true,
