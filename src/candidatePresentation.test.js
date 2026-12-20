@@ -32,4 +32,8 @@ test('highlights matched technical terms without highlighting substrings', () =>
   const parts = splitHighlightedText('Built with Node.js and React Native.', ['node.js', 'react']);
   assert.deepEqual(parts.filter(part => part.matched).map(part => part.text), ['Node.js', 'React']);
   assert.equal(parts.map(part => part.text).join(''), 'Built with Node.js and React Native.');
+});\n
+test('recognizes title-cased role immediately below a candidate name', () => {
+  const text = 'Maya Chen\\nSenior Product Engineer\\n8 years experience building React interfaces.';
+  assert.deepEqual(extractResumeProfile(text), { displayName: 'Maya Chen', role: 'Senior Product Engineer' });
 });
