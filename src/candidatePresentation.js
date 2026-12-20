@@ -28,7 +28,8 @@ export function extractResumeProfile(text = '') {
   if (nameIndex >= 0) {
     for (const line of lines.slice(nameIndex + 1, nameIndex + 5)) {
       if (isContactLine(line) || SECTION_HEADERS.has(line.toUpperCase())) continue;
-      if (line.length <= 90 && !isNameLine(line)) {
+      // Job titles are often title-cased, so do not reject a role merely because it resembles a name.
+      if (line.length <= 90) {
         role = line;
         break;
       }

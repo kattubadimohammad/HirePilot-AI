@@ -377,7 +377,10 @@ function equivalentWorkEvidence(text, skillMatches) {
 
 function evaluateEducation(text, requested, experience, equivalentEvidence) {
   if (!requested.degreeLevel && !requested.fields.length) return { status: 'not_required', points: 0.5, evidence: [], missing: [] };
-  const entries = sentencesWithLines(text).filter(sentence => sentence.section === 'education');
+  // Degree statements may appear outside a formal EDUCATION section.
+  const entries = sentencesWithLines(text).filter(sentence =>
+    sentence.section === 'education' || /\b(?:bachelor|master|associate|doctorate|ph\.?d\.?|doctoral degree)\b/i.test(sentence.quote)
+  );
   const degreeEntries = entries.map(entry => ({ ...entry, level: extractDegreeLevel(entry.quote), fields: extractEducationFields(entry.quote) })).filter(entry => entry.level);
   const requiredRank = { associate: 1, bachelor: 2, master: 3, doctorate: 4 };
   for (const entry of degreeEntries) {
