@@ -135,7 +135,8 @@ test('unscored responsibilities and soft skills report evidence without affectin
   assert.ok(extra.unscoredRequirements.some(item => item.label === 'Cross-functional collaboration' && item.status === 'evidenced' && item.evidence[0].lineStart > 0));
   assert.equal(base.score, extra.score);
   assert.equal(base.breakdown.unroundedScore, extra.breakdown.unroundedScore);
-});\n
+});
+
 test('recognizes explicit degree and field evidence in an unsectioned resume header', () => {
   const resume = 'Maya Chen\nSenior Product Engineer\n8 years experience building React and TypeScript interfaces, Node.js services and SQL data products. Led a team of 5 engineers. Bachelor degree in Computer Science. Improved platform performance by 40%.';
   const jd = 'Senior Product Engineer\nWe are looking for an engineer with 5+ years experience building user-facing products with React, TypeScript, Node.js and SQL. Bachelor degree in Computer Science or equivalent experience.';
