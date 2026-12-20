@@ -377,7 +377,7 @@ function equivalentWorkEvidence(text, skillMatches) {
 
 function evaluateEducation(text, requested, experience, equivalentEvidence) {
   if (!requested.degreeLevel && !requested.fields.length) return { status: 'not_required', points: 0.5, evidence: [], missing: [] };
-  const entries = sentencesWithLines(text).filter(sentence => sentence.section === 'education');
+  // Degree statements are sometimes placed in the resume header or summary instead of a formal EDUCATION section.\n  // Accept only sentences with an explicit degree-level term, preserving the source line as evidence.\n  const entries = sentencesWithLines(text).filter(sentence =>\n    sentence.section === 'education' || /\\b(?:bachelor|master|associate|doctorate|ph\\.?d\\.?|doctoral degree)\\b/i.test(sentence.quote)\n  );
   const degreeEntries = entries.map(entry => ({ ...entry, level: extractDegreeLevel(entry.quote), fields: extractEducationFields(entry.quote) })).filter(entry => entry.level);
   const requiredRank = { associate: 1, bachelor: 2, master: 3, doctorate: 4 };
   for (const entry of degreeEntries) {
