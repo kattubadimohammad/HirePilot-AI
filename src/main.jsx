@@ -81,7 +81,32 @@ function App() {
       setCandidates(prev=>[...prev,...SAMPLE.map((c,i)=>({...c,id:`sample-${Date.now()}-${i}`}))]); setNotice('Added 3 clearly labelled synthetic profiles.');
     } finally { setBusy(false); } }
   async function status(c, next) { if (String(c.id).startsWith('sample-')) return setCandidates(prev=>prev.map(x=>x.id===c.id?{...x,status:next}:x)); try { await api(`/candidates/${c.id}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:next})},apiToken); await refresh(); } catch(e){setError(e.message);} }
-  async function generate() { setBusy(true); setError(''); try { const result=await api('/jobs/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jd})},apiToken); setAd(result.advertisement); setPlatforms(result.platforms); } catch(e){setError(e.message);} finally{setBusy(false);} }
+  async function generate() {
+    setBusy(true);
+    setError('');
+    setNotice('');
+    setAd('');
+    setPlatforms([]);
+    try {
+      if (jd.trim().length < 40) throw new Error('Add a fuller job description (at least 40 characters).');
+      const result = await api('/jobs/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ jd })
+      }, apiToken);
+      if (typeof result.advertisement !== 'string' || !result.advertisement.trim()) {
+        throw new Error('The server responded, but no job ad was returned. Please try again.');
+      }
+      setAd(result.advertisement);
+      setPlatforms(Array.isArray(result.platforms) ? result.platforms : []);
+      setNotice('Job ad generated successfully. Scroll down to review and copy it.');
+      requestAnimationFrame(() => document.querySelector('.ad-studio-main .ad-result')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
+    } catch (e) {
+      setError(e.message || 'Job ad generation failed. Please try again.');
+    } finally {
+      setBusy(false);
+    }
+  }
   function exportCSV() { const csv=buildCandidateCsv(ranked); const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='hirepilot-candidates.csv'; a.click(); URL.revokeObjectURL(a.href); }
   const shortlisted=ranked.filter(c=>c.status==='Shortlisted').length;
   const today = new Intl.DateTimeFormat('en', { weekday:'long', month:'long', day:'numeric', year:'numeric' }).format(new Date()).toUpperCase();
